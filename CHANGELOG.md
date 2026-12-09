@@ -1,5 +1,11 @@
 # [2.5.0](https://github.com/chialab/synapse/compare/v2.4.0...v2.5.0) (2022-05-24)
 
+## 4.3.0
+
+### Minor Changes
+
+- 502568d: Add the `trailingSlash` option to `Router` (and the `trailingSlash` property to `App`): when set, the URLs end with a slash (`/users/` instead of `/users`), for static hosts that serve `users/index.html` only at `users/`. Pathnames with a file extension and hash based bases are left as they are, and the routes still match the paths without the slash.
+
 ## 4.2.0
 
 ### Minor Changes
