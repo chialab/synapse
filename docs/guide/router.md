@@ -21,7 +21,17 @@ const router = new Router(
 );
 ```
 
-`RouterOptions` accepts `history`, `origin`, `base` and `errorHandler`; they can also be set later with `setHistory()`, `setOrigin()`, `setBase()` and `setErrorHandler()` (all of which throw once the router is `running`).
+`RouterOptions` accepts `history`, `origin`, `base`, `errorHandler` and `trailingSlash`; they can also be set later with `setHistory()`, `setOrigin()`, `setBase()`, `setErrorHandler()` and `setTrailingSlash()` (all of which throw once the router is `running`).
+
+### Trailing slash
+
+By default the URLs have no trailing slash: `resolve('/users/')` is `/users`. With `trailingSlash: true` every URL ends with a slash (`/users/`, `/users/?page=2`), e.g. for static hosts that serve `users/index.html` only at `users/`. Pathnames with a file extension (`/feed.xml`) are left as they are, and so is a hash based `base`, whose paths are in the hash. The routes still match without the slash: `pathFromUrl('/users/?page=2')` is `/users?page=2`.
+
+```ts
+const router = new Router({ base: '/app', trailingSlash: true });
+
+router.resolve('/users'); // '/app/users/'
+```
 
 ## Connecting routes and middlewares
 

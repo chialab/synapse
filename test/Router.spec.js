@@ -80,6 +80,62 @@ describe('Router', () => {
         expect(new Router({ origin: 'http://local', base: '/base#' }).resolve('/test?query')).toBe('/base#/test?query');
     });
 
+    test('should resolve a path with a trailing slash', () => {
+        const router = new Router({ origin: 'http://local', trailingSlash: true });
+        expect(router.trailingSlash).toBe(true);
+        expect(router.resolve('')).toBe('/');
+        expect(router.resolve('test')).toBe('/test/');
+        expect(router.resolve('/test/')).toBe('/test/');
+        expect(router.resolve('/test/nested')).toBe('/test/nested/');
+        expect(router.resolve('/test?query')).toBe('/test/?query');
+        expect(router.resolve('/test/?query#hash')).toBe('/test/?query#hash');
+        expect(router.resolve('/test', true)).toBe('http://local/test/');
+        // A file keeps its name.
+        expect(router.resolve('/feed.xml')).toBe('/feed.xml');
+    });
+
+    test('should resolve a path with base and a trailing slash', () => {
+        const router = new Router({ origin: 'http://local', base: '/base', trailingSlash: true });
+        expect(router.resolve('')).toBe('/base/');
+        expect(router.resolve('test')).toBe('/base/test/');
+        expect(router.resolve('/test?query')).toBe('/base/test/?query');
+        // The routes still match without the slash.
+        expect(router.pathFromUrl('/base/test/')).toBe('/test');
+        expect(router.pathFromUrl('/base/test/?query')).toBe('/test?query');
+    });
+
+    test('should not add a trailing slash with base hash', () => {
+        const router = new Router({ origin: 'http://local', base: '/base#', trailingSlash: true });
+        expect(router.resolve('test')).toBe('/base#/test');
+    });
+
+    test('should not set trailing slash while running', async () => {
+        const router = new Router({ origin: 'http://local' }, [{ pattern: '*', handler: (_req, res) => res }]);
+        router.setTrailingSlash(true);
+        expect(router.trailingSlash).toBe(true);
+        await router.start('/');
+        expect(() => router.setTrailingSlash(false)).toThrow('Cannot set trailing slash after router is started.');
+        router.stop();
+    });
+
+    test('should navigate to a url with a trailing slash', async () => {
+        const router = new Router({ origin: 'http://local', trailingSlash: true }, [
+            {
+                pattern: '/test',
+                handler: (req, res) => {
+                    res.setData(req.url.href);
+                },
+            },
+        ]);
+        await router.start('/');
+        const response = await router.navigate('/test');
+        expect(response.getData()).toBe('http://local/test/');
+        expect(router.state.url).toBe('http://local/test/');
+        const withQuery = await router.navigate('/test?query');
+        expect(withQuery.getData()).toBe('http://local/test/?query');
+        router.stop();
+    });
+
     test('should navigate', async () => {
         const router = new Router(
             {

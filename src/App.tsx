@@ -42,6 +42,15 @@ export class App extends Component {
     base?: string;
 
     /**
+     * The urls of the application end with a slash (see `RouterOptions.trailingSlash`).
+     */
+    @property({
+        type: Boolean,
+        attribute: 'trailing-slash',
+    })
+    trailingSlash?: boolean;
+
+    /**
      * The History instance for the application.
      */
     @property({
@@ -401,6 +410,16 @@ export class App extends Component {
     }
 
     /**
+     * Hook for trailing slash property changes.
+     */
+    @observe('trailingSlash')
+    protected _onTrailingSlashChanged(): void {
+        if (this.router) {
+            this.router.setTrailingSlash(!!this.trailingSlash);
+        }
+    }
+
+    /**
      * Hook for routes and middlewares property changes.
      */
     @observe('routes')
@@ -432,6 +451,9 @@ export class App extends Component {
         }
         if (this.base) {
             newRouter.setBase(this.base);
+        }
+        if (this.trailingSlash) {
+            newRouter.setTrailingSlash(this.trailingSlash);
         }
         if (this.history) {
             newRouter.setHistory(this.history);

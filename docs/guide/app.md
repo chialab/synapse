@@ -43,6 +43,10 @@ Two string properties forwarded to the router (`Router#setOrigin` / `Router#setB
 - `origin` — restricts navigation to a specific origin (defaults to `window.location.origin`).
 - `base` — the base path every route is resolved against. A value starting with `#` is treated as a hash-based base and resolved against the current `location.pathname`/`search` (useful for static hosting, as in the [`demo/navigation`](https://github.com/chialab/synapse/tree/main/demo/navigation) example: `base=${`${location.pathname}#!/`}`).
 
+## `trailingSlash`
+
+A boolean property (`trailing-slash` attribute) forwarded to the router (`Router#setTrailingSlash`): when set, the URLs of the app end with a slash (see [Routing](./router#trailing-slash)).
+
 ## `request` and `response`
 
 State properties holding the current `Request` and `Response` (see [Request & Response](./request-response)). `response` is what `render()` passes down:
