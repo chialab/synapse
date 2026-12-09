@@ -22,6 +22,11 @@ export interface RouterOptions {
     base?: string;
     origin?: string;
     errorHandler?: ErrorHandler;
+    /**
+     * End the pathname of the urls with a slash (`/users/` instead of `/users`), e.g. for static hosts that serve
+     * `users/index.html` for `users/` only. Pathnames with a file extension are left as they are.
+     */
+    trailingSlash?: boolean;
 }
 
 const DEFAULT_ORIGIN =
@@ -100,6 +105,18 @@ export class Router extends Emitter<{
     }
 
     /**
+     * The urls end with a slash.
+     */
+    #trailingSlash = false;
+
+    /**
+     * The urls end with a slash.
+     */
+    get trailingSlash(): boolean {
+        return this.#trailingSlash;
+    }
+
+    /**
      * Running flag.
      */
     #running = false;
@@ -160,6 +177,9 @@ export class Router extends Emitter<{
         if (options.errorHandler) {
             this.setErrorHandler(options.errorHandler);
         }
+        if (options.trailingSlash) {
+            this.setTrailingSlash(options.trailingSlash);
+        }
         if (routes) {
             routes.forEach((route) => {
                 this.connect(route);
@@ -192,6 +212,17 @@ export class Router extends Emitter<{
             throw new Error('Cannot set origin after router is started.');
         }
         this.#origin = trimSlash(origin ?? DEFAULT_ORIGIN);
+    }
+
+    /**
+     * Set whether the urls end with a slash.
+     * @param trailingSlash The urls end with a slash.
+     */
+    setTrailingSlash(trailingSlash: boolean): void {
+        if (this.running) {
+            throw new Error('Cannot set trailing slash after router is started.');
+        }
+        this.#trailingSlash = trailingSlash;
     }
 
     /**
@@ -609,7 +640,9 @@ export class Router extends Emitter<{
             return null;
         }
         const path = new Path(pathname.replace(this.base, ''));
-        return `${path.pathname}${path.search}`;
+        // With a query, the slash at the end of the pathname is not at the end of the path, where `Path` trims it.
+        const routePath = this.#trailingSlash ? `/${trimSlash(path.pathname)}` : path.pathname;
+        return `${routePath}${path.search}`;
     }
 
     /**
@@ -618,13 +651,23 @@ export class Router extends Emitter<{
      * @returns A url.
      */
     urlFromPath(path: Path | string): URL {
-        return new URL(
+        const url = new URL(
             `/${[this.base, typeof path === 'string' ? path : path.href]
                 .map((chunk) => trimSlash(chunk))
                 .filter((chunk) => !!chunk)
                 .join('/')}`,
             this.origin
         );
+        // The paths of a hash based routing are in the hash: the pathname is the one of the page.
+        if (
+            this.#trailingSlash &&
+            this.base.indexOf('#') === -1 &&
+            !url.pathname.endsWith('/') &&
+            !/\.[^/]*$/.test(url.pathname)
+        ) {
+            url.pathname = `${url.pathname}/`;
+        }
+        return url;
     }
 
     /**

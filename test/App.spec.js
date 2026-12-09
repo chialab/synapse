@@ -37,6 +37,21 @@ describe('App', () => {
         expect(app.router.running).toBe(false);
     });
 
+    test('should forward trailing slash to the router', () => {
+        const app = render(h(TestApp.tagName, { trailingSlash: true }), wrapper);
+        expect(app.router.trailingSlash).toBe(true);
+        expect(app.router.resolve('/test')).toBe('/test/');
+        render(h(TestApp.tagName, { trailingSlash: false }), wrapper);
+        expect(app.router.trailingSlash).toBe(false);
+        expect(app.router.resolve('/test')).toBe('/test');
+    });
+
+    test('should keep trailing slash on a new router', () => {
+        const app = render(h(TestApp.tagName, { trailingSlash: true }), wrapper);
+        app.router = new Router();
+        expect(app.router.trailingSlash).toBe(true);
+    });
+
     test('should update router base on property change', () => {
         const app = render(h(TestApp.tagName), wrapper);
 
