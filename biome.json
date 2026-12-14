@@ -6,6 +6,7 @@
       "!.changeset/**/*",
       "!node_modules/**/*",
       "!dist/**/*",
+      "!docs/**/*.md",
       "!docs/.vitepress/cache/**/*",
       "!docs/.vitepress/**/*.vue",
       "!public/**/*",

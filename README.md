@@ -48,38 +48,38 @@ import { App } from '@chialab/synapse';
 
 @customElement('demo-app')
 class DemoApp extends App {
-    static routes = [
-        {
-            pattern: '/',
-            render: () => (
-                <main>
-                    <h1>Home</h1>
-                </main>
-            ),
-        },
-        {
-            pattern: '*',
-            render: () => (
-                <main>
-                    <h1>Not found</h1>
-                </main>
-            ),
-        },
-    ];
+	static routes = [
+		{
+			pattern: '/',
+			render: () => (
+				<main>
+					<h1>Home</h1>
+				</main>
+			),
+		},
+		{
+			pattern: '*',
+			render: () => (
+				<main>
+					<h1>Not found</h1>
+				</main>
+			),
+		},
+	];
 
-    render() {
-        return (
-            <>
-                <header>
-                    <h1>Synapse</h1>
-                </header>
-                <nav>
-                    <a href={this.router.resolve('/')}>Home</a>
-                </nav>
-                {super.render()}
-            </>
-        );
-    }
+	render() {
+		return (
+			<>
+				<header>
+					<h1>Synapse</h1>
+				</header>
+				<nav>
+					<a href={this.router.resolve('/')}>Home</a>
+				</nav>
+				{super.render()}
+			</>
+		);
+	}
 }
 
 const app = render(<DemoApp base="/" />, document.getElementById('app'));
